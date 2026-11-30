@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Crect width=%2710%27 height=%2710%27 rx=%272%27 fill=%27%232dd4bf%27/%3E%3C/svg%3E">
+<title>BONO | مساعد ذكي شغال في متصفحك</title>
+<link rel="manifest" href="manifest.webmanifest?v=5">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BONO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
+<meta name="description" content="BONO مساعد ذكي بيشتغل بالكامل جوه متصفحك، من غير سيرفر ومن غير مفاتيح API ومجاناً.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#2a313c;--txt:#e6edf3;--mute:#8b949e;--acc:#2dd4bf;--acc2:#0f766e;--me:#1f6feb}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--panel)}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#38bdf8);display:grid;place-items:center;color:#042f2e;font-weight:900;font-size:20px;font-family:Arial,sans-serif}
+header h1{font-size:18px;margin:0;font-family:Arial,sans-serif;letter-spacing:2px}
+header small{color:var(--mute);display:block;font-size:11px}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#21262d;color:var(--txt);padding:7px 12px;border-radius:9px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#042f2e;border-color:var(--acc);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+#setup{padding:14px;overflow:auto;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:720px;margin:0 auto 12px}
+.card h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.models label{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
+.models input{margin-inline-end:8px}
+.models label.sel{border-color:var(--acc);background:#0f2a28}
+.models b{font-size:14px}.models span{color:var(--mute);font-size:12px;display:block;margin-top:2px}
+.note{color:var(--mute);font-size:13px;line-height:1.7}
+.warn{color:#fbbf24}
+.bar{height:10px;background:#21262d;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#chat{display:none;flex:1;flex-direction:column;min-height:0}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:min(85%,680px);padding:10px 13px;border-radius:14px;line-height:1.8;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.m.u{align-self:flex-start;background:var(--me);border-bottom-right-radius:4px}
+.m.a{align-self:flex-end;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.a.busy::after{content:"▍";color:var(--acc);animation:b 1s infinite}
+@keyframes b{50%{opacity:0}}
+.stat{color:var(--mute);font-size:11px;padding:0 14px 4px;text-align:center}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+textarea{flex:1;resize:none;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;max-height:120px}
+textarea:focus{outline:none;border-color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font-size:13px;padding:5px 10px;border-radius:99px}
+code{background:#21262d;padding:1px 5px;border-radius:5px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">B</div>
+  <div><h1>BONO</h1><small id="sub">مساعد ذكي شغال جوه متصفحك</small></div>
+  <div class="sp"></div>
+  <button id="btnNew" style="display:none">محادثة جديدة</button>
+  <button id="btnSwitch" style="display:none">غيّر الموديل</button>
+</header>
+
+<div id="install" class="card" style="display:none;max-width:720px;margin:10px auto 0;border-color:var(--acc)">
+  <b>📲 ثبّت BONO كتطبيق على موبايلك</b>
+  <div class="note" id="installTxt" style="margin:6px 0"></div>
+  <div class="row"><button id="btnInstall" class="pri" style="display:none">ثبّت التطبيق</button><button id="btnHide">مش دلوقتي</button></div>
+</div>
+<div id="setup">
+  <div class="card">
+    <h2>أهلاً، أنا BONO 👋</h2>
+    <div class="note">مساعد ذكي بيشتغل <b>على جهازك أنت</b>. مفيش سيرفر ومفيش مفاتيح API ومفيش فلوس. أول مرة بس بينزّل الموديل (مرة واحدة)، وبعدها بيتحفظ في المتصفح ويفتح أسرع ومن غير نت.</div>
+  </div>
+
+  <div class="card">
+    <h2>جهازك</h2>
+    <div id="dev" class="note">بفحص جهازك...</div>
+  </div>
+
+  <div class="card">
+    <h2>اختار الموديل</h2>
+    <div id="models" class="models"></div>
+    <div class="row"><button id="btnStart" class="pri">ابدأ التحميل والتشغيل</button></div>
+    <div id="prog" style="display:none">
+      <div class="bar"><i id="pbar"></i></div>
+      <div id="ptxt" class="note">...</div>
+      <div id="stall" class="note warn"></div>
+    </div>
+    <div id="err" class="note warn"></div>
+    <details style="margin-top:8px"><summary class="note">تقرير الجهاز (ابعته لو فيه مشكلة)</summary><pre id="diag" style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--mute)"></pre><button id="btnCopy" type="button">انسخ التقرير</button></details>
+  </div>
+
+  <div class="card">
+    <h2>الحقيقة عن حدود BONO</h2>
+    <div class="note">
+      • ده موديل صغير (من 0.5 لـ 3 مليار معامل)، مش ChatGPT. بيفهم عربي ومصري بشكل معقول، لكن <span class="warn">ممكن يغلط أو يألّف معلومات</span>، خصوصاً في الأرقام والتواريخ والمعلومات الحديثة.<br>
+      • الموديل الأكبر أذكى بس أتقل وأبطأ ويحتاج جهاز أقوى.<br>
+      • لو مفيش WebGPU في جهازك هيشتغل بالمعالج (CPU) بموديل صغير وأبطأ بكتير.<br>
+      • المحادثة كلها بتفضل على جهازك ومبتتبعتش لأي حد.
+    </div>
+  </div>
+</div>
+
+<div id="chat">
+  <div id="msgs"></div>
+  <div class="stat" id="stat"></div>
+  <form id="f">
+    <textarea id="inp" rows="1" placeholder="اكتب رسالتك لـ BONO..." enterkeyhint="send"></textarea>
+    <button id="btnSend" class="pri" type="submit">ابعت</button>
+    <button id="btnStop" type="button" style="display:none">وقّف</button>
+  </form>
+</div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const WEBLLM = './lib/web-llm.js?v=5';
+const WLLAMA = './lib/wllama.js?v=5';
+const WLLAMA_WASM = new URL('./lib/wllama.wasm', location.href).href;
+
+const SYSTEM = `You are BONO, a smart, friendly assistant. Answer the user's question directly and accurately in the same language the user writes in. If the user writes in Arabic (including Egyptian dialect), answer in clear simple Arabic. Be concise: 2 to 6 short sentences, or a short list. Do not repeat yourself. If you don't know, say so honestly.`;
+
+const SYSTEM_AR = `إنت BONO، مساعد ذكي ودود وشاطر. رد دايماً بالعربي المصري البسيط، بجمل قصيرة وواضحة ومفيدة. ماتستخدمش الإنجليزي إلا لو المستخدم كلمك بالإنجليزي. ابدأ بالإجابة على طول من غير مقدمات ولا \"تمام\". لو سؤال معلومات ومش متأكد منها قول \"مش متأكد\". لو مش عارف قول "مش عارف" وماتألفش. ماتكررش نفسك.`;
+const GPU_MODELS = [
+  {id:'Qwen2.5-0.5B-Instruct', name:'BONO خفيف', dl:'~280 ميجا', ram:'~1 جيجا ذاكرة رسومات', desc:'للموبايلات العادية. أبسط في الفهم.'},
+  {id:'Qwen2.5-1.5B-Instruct', name:'BONO متوسط (موصى به)', dl:'~870 ميجا', ram:'~1.7 جيجا ذاكرة رسومات', desc:'أحسن توازن بين الذكاء والسرعة. للابتوب أو موبايل قوي.'},
+  {id:'Qwen2.5-3B-Instruct', name:'BONO قوي', dl:'~1.7 جيجا', ram:'~2.6 جيجا ذاكرة رسومات', desc:'أذكى واحد، بس محتاج لابتوب بكارت شاشة كويس.'},
+];
+const CPU_MODELS = [
+  {id:'cpu-gemma1', cpu:true, ar:true, temp:0.3, rp:1.05, localParts:17, localDir:'./m/gguf/', localSize:806058272, repo:'unsloth/gemma-3-1b-it-GGUF', file:'gemma-3-1b-it-Q4_K_M.gguf', name:'BONO مصري (موصى به للموبايل)', dl:'~810 ميجا', ram:'~1.5 جيجا رام', desc:'بيتكلم مصري طبيعي وبيرد بسرعة معقولة على المعالج. بيتنزّل من نفس الموقع. ممكن يغلط في المعلومات.'},
+  {id:'cpu-0.5', cpu:true, repo:'Qwen/Qwen2.5-0.5B-Instruct-GGUF', file:'qwen2.5-0.5b-instruct-q4_0.gguf', name:'BONO خفيف جداً (للموبايلات الضعيفة)', dl:'~430 ميجا', ram:'~1 جيجا رام', desc:'أصغر واحد وأسرع، بس إجاباته ضعيفة. استخدمه لو الباقي مفتحش.'},
+  {id:'cpu-1.5', cpu:true, repo:'Qwen/Qwen2.5-1.5B-Instruct-GGUF', file:'qwen2.5-1.5b-instruct-q4_k_m.gguf', name:'BONO فصحى أدق', dl:'~1.1 جيجا', ram:'~2 جيجا رام', desc:'أدق شوية في المعلومات، بس بيرد بفصحى مش مصري. أبطأ ومحتاج رام أكتر.'},
+];
+
+const QP=new URLSearchParams(location.search);
+let cpuCrashed=null, diag=[], gpuCrashed=false, hasGPU=false, hasF16=false, isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), adapterInfo='';
+let engine=null, mode=null, wl=null, busy=false, history=[], selected=null;
+
+if(QP.get('hf')){ const [r,f]=QP.get('hf').split('|'); CPU_MODELS.unshift({id:'cpu-custom',cpu:true,repo:r,file:f,name:'نموذج مخصص '+f,dl:'?',ram:'?',desc:'اختبار',nothink:/qwen3/i.test(f), ar:/gemma/i.test(f)||QP.get('sysar')==='1'}); }
+async function detect(){
+  let lines=[];
+  diag.push('UA: '+navigator.userAgent);
+  diag.push('cores: '+(navigator.hardwareConcurrency||'?')+' | memory(GB): '+(navigator.deviceMemory||'?')+' | isolated: '+self.crossOriginIsolated);
+  let simd=false; try{ simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); }catch(e){}
+  diag.push('wasm simd: '+simd);
+  if(!simd) lines.push('⚠️ متصفحك قديم ومش بيدعم WASM SIMD. حدّث Chrome أو Samsung Internet.');
+  try{
+    if(navigator.gpu){
+      const ad = await navigator.gpu.requestAdapter();
+      let dev=null; if(ad){ try{ dev=await ad.requestDevice(); dev.destroy&&dev.destroy(); }catch(e){ diag.push('requestDevice failed: '+e.message); } }
+      if(ad&&!dev) lines.push('⚠️ المتصفح فيه WebGPU بس كارت الشاشة رفض يشتغل. هنستخدم وضع المعالج.');
+      if(ad&&dev){ hasGPU=true; hasF16=ad.features.has('shader-f16');
+        const i = ad.info||{}; adapterInfo=[i.vendor,i.architecture].filter(Boolean).join(' ');
+        const mb = ad.limits.maxBufferSize/1048576;
+        lines.push(`✅ WebGPU شغال ${adapterInfo?`(${adapterInfo})`:''}`);
+        lines.push(hasF16?'دعم f16: موجود (أخف على الذاكرة)':'دعم f16: مش موجود (هيستخدم نسخة أتقل شوية)');
+        lines.push(`أكبر buffer مسموح: ~${Math.round(mb)} ميجا`);
+      }
+    }
+  }catch(e){ diag.push('webgpu error: '+e.message); }
+  diag.push('webgpu: '+hasGPU+' f16: '+hasF16+' '+adapterInfo);
+  if(!hasGPU) lines.push('⚠️ WebGPU مش متاح في المتصفح ده. هتشتغل بوضع المعالج (أبطأ، وموديل أصغر).');
+  lines.push(isMobile?'📱 باين إنه موبايل: جرّب الخفيف الأول.':'💻 باين إنه كمبيوتر.');
+  if(navigator.deviceMemory) lines.push(`رام تقريبية: ${navigator.deviceMemory}+ جيجا`);
+  lines.push('نصيحة: على آيفون لازم iOS 18 أو أحدث عشان WebGPU، وعلى أندرويد Chrome حديث.');
+  try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); lines.push('مساحة التخزين المتاحة للموقع: ~'+Math.round((e.quota-e.usage)/1048576)+' ميجا'); navigator.storage.persist&&navigator.storage.persist(); } }catch(e){}
+  const cc=localStorage.getItem('bono-cpu-crash'); if(cc){ cpuCrashed=cc; lines.push('⚠️ آخر مرة التاب وقع وهو بيحمّل الموديل ('+cc+'). غالباً الرام مش كفاية، فهنختارلك الموديل الأخف.'); diag.push('previous CPU load crashed: '+cc); localStorage.removeItem('bono-cpu-crash'); }
+  if(localStorage.getItem('bono-gpu-crash')){ gpuCrashed=true; lines.push('⚠️ آخر مرة جرّبنا كارت الشاشة التاب وقع. فهنشغّل وضع المعالج تلقائياً (الأضمن على موبايلك).'); diag.push('previous GPU attempt crashed'); }
+  $('dev').innerHTML=lines.join('<br>')+'<br><span id="net">بفحص الاتصال بالسيرفرات...</span>';
+  checkNet();
+  const list = hasGPU&&!gpuCrashed?[...CPU_MODELS,...GPU_MODELS.map(g=>({...g,name:g.name+(isMobile?' (تجريبي على الموبايل)':'')}))]:CPU_MODELS;
+  // phones: CPU mode by default (mobile GPUs often fail with WebGPU). Desktop with WebGPU: GPU by default.
+  selected = (hasGPU&&!gpuCrashed&&!isMobile) ? GPU_MODELS[1] : (cpuCrashed&&cpuCrashed!=='cpu-0.5' ? CPU_MODELS[1] : CPU_MODELS[0]);
+  $('models').innerHTML = list.map(m=>`<label data-id="${m.id}"><input type="radio" name="m" value="${m.id}"><b>${m.name}</b><span>تحميل ${m.dl} · يحتاج ${m.ram}<br>${m.desc}</span></label>`).join('');
+  const pick=()=>{ document.querySelectorAll('#models label').forEach(l=>{const on=l.dataset.id===selected.id;l.classList.toggle('sel',on);l.querySelector('input').checked=on;}); };
+  document.querySelectorAll('#models label').forEach(l=>l.onclick=()=>{selected=list.find(m=>m.id===l.dataset.id);pick();});
+  pick();
+}
+
+let lastProg=0, wd=null;
+async function ping(url){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),8000); const t0=performance.now(); try{ const r=await fetch(url,{signal:c.signal,cache:'no-store',method:'HEAD'}); clearTimeout(t); return r.ok?Math.round(performance.now()-t0)+'ms':'خطأ '+r.status; }catch(e){ clearTimeout(t); return 'مش بيرد'; } }
+async function checkNet(){
+  const [a,b]=await Promise.all([ping('./m/gguf/p00'), ping('https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC/resolve/main/mlc-chat-config.json')]);
+  $('net').innerHTML='الموقع ده (موديل مصري): '+a+'<br>huggingface (باقي الموديلات): '+b+(b==='مش بيرد'||b.startsWith('خطأ')?'<br><span class="warn">huggingface مش واصل من عندك. استخدم \"BONO مصري\"، لأنه بيتحمل من نفس الموقع.</span>':'');
+  if(b==='مش بيرد'||b.startsWith('خطأ')){ const g=CPU_MODELS[0]; if(true){selected=g; document.querySelectorAll('#models label').forEach(l=>{const on=l.dataset.id===g.id;l.classList.toggle('sel',on);l.querySelector('input').checked=on;});} }
+}
+function setProg(p,t){ lastProg=Date.now(); $('prog').style.display='block'; $('pbar').style.width=Math.round(p*100)+'%'; $('ptxt').textContent=(p?Math.round(p*100)+'% · ':'')+t; $('stall').textContent=''; }
+function startWatch(){ lastProg=Date.now(); wd=setInterval(()=>{ if(Date.now()-lastProg>40000) $('stall').textContent='⚠️ التحميل واقف بقاله أكتر من 40 ثانية. غالباً النت ضعيف أو السيرفر اللي بيتحمل منه مش بيرد. استنى شوية أو اضغط "جرّب تاني" أو اختار الموديل الخفيف.'; },5000); }
+function stopWatch(){ clearInterval(wd); }
+
+async function startGPU(m){
+  const web = await import(WEBLLM);
+  const q = hasF16?'q4f16_1':'q4f32_1';
+  const id = m.id + '-' + q + '-MLC';
+  let cfg;
+  if(m.local && hasF16){
+    const base = new URL('./m/'+id+'/', location.href).href;
+    const lib = new URL('./lib/Qwen2-0.5B-Instruct-'+q+'_cs1k-webgpu.wasm', location.href).href;
+    const rec = {model:base, model_id:id, model_lib:lib, low_resource_required:true, overrides:{context_window_size:4096}};
+    cfg = {appConfig:{...web.prebuiltAppConfig, model_list:[rec, ...web.prebuiltAppConfig.model_list.filter(x=>x.model_id!==id)]}};
+  } else cfg = {};
+  localStorage.setItem('bono-gpu-crash','1');
+  engine = await web.CreateMLCEngine(id, {...cfg, initProgressCallback:r=>setProg(r.progress||0, r.text||'')});
+  localStorage.removeItem('bono-gpu-crash');
+  mode='gpu';
+}
+async function startCPU(m){
+  const mod = await import(WLLAMA);
+  wl = new mod.Wllama({default: WLLAMA_WASM});
+  setProg(0,'بحمّل الموديل...');
+  localStorage.setItem('bono-cpu-crash',m.id);
+  const opts={n_gpu_layers:0, n_ctx:2048, progressCallback:({loaded,total})=>setProg(loaded/total, `تحميل ${Math.round(loaded/1048576)} / ${Math.round(total/1048576)} ميجا`)};
+  if(m.localParts){
+    try{
+      const cache = await caches.open('bono-gguf'); const blobs=[]; let got=0;
+      for(let i=0;i<m.localParts;i++){
+        const u=new URL(m.localDir+'p'+String(i).padStart(2,'0'),location.href).href;
+        let r=await cache.match(u);
+        if(!r){ const f=await fetch(u); if(!f.ok) throw new Error('part '+i+' HTTP '+f.status); await cache.put(u,f.clone()); r=f; }
+        const b=await r.blob(); blobs.push(b); got+=b.size; setProg(got/m.localSize, `تحميل ${Math.round(got/1048576)} / ${Math.round(m.localSize/1048576)} ميجا`);
+      }
+      setProg(1,'بشغّل الموديل...');
+      await wl.loadModel([new Blob(blobs)], {n_gpu_layers:0, n_ctx:2048});
+    }catch(e){ diag.push('local model failed: '+e.message); setProg(0,'الموقع مردّش، بجرّب مصدر تاني...'); await wl.loadModelFromHF({repo:m.repo,file:m.file}, opts); }
+  } else await wl.loadModelFromHF({repo:m.repo, file:m.file}, opts);
+  localStorage.removeItem('bono-cpu-crash');
+  mode='cpu';
+}
+
+$('btnStart').onclick = async ()=>{
+  $('err').textContent=''; $('btnStart').disabled=true; $('btnStart').textContent='ابدأ التحميل والتشغيل'; setProg(0,'بجهّز التحميل...'); startWatch();
+  try{
+    if(!selected.cpu){
+      try{ await startGPU(selected); }
+      catch(ge){ localStorage.removeItem('bono-gpu-crash'); diag.push('gpu failed: '+(ge.message||ge)); engine=null; selected=CPU_MODELS[0]; setProg(0,'كارت الشاشة معملش شغل، بحوّل لوضع المعالج تلقائياً...'); await startCPU(selected); }
+    } else await startCPU(selected);
+    stopWatch(); $('install').style.display='none'; $('setup').style.display='none'; $('chat').style.display='flex';
+    $('btnNew').style.display=$('btnSwitch').style.display='';
+    $('sub').textContent = (mode==='gpu'?'شغال على كارت الشاشة: ':'شغال على المعالج: ')+selected.name;
+    addMsg('a','أهلاً! أنا BONO. اسألني أي حاجة، أو جرّب واحد من الاقتراحات دي:');
+    const c=document.createElement('div');c.className='chips m a';c.style.whiteSpace='normal';
+    ['عرّفني بنفسك','اشرحلي يعني ايه ذكاء اصطناعي ببساطة','اقترحلي فكرة لتطبيق صغير','اكتبلي رسالة اعتذار لصاحبي'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.type='button';b.onclick=()=>{$('inp').value=t;$('f').requestSubmit();c.remove();};c.appendChild(b)});
+    $('msgs').appendChild(c);
+    $('inp').focus();
+  }catch(e){
+    console.error(e); diag.push('FAIL: '+(e&&e.message||e));
+    let msg=String(e&&e.message||e);
+    stopWatch();
+    let hint='جرّب الموديل الخفيف أو اقفل تابات تانية وحاول تاني.';
+    if(/quota|storage|Cache/i.test(msg)) hint='مساحة التخزين في المتصفح مش كفاية. فضّي مساحة أو جرّب الموديل الخفيف.';
+    else if(/fetch|network|Failed|load/i.test(msg)) hint='فشل التحميل من الشبكة. اتأكد من النت وجرّب تاني، أو جرّب الموديل الخفيف (بيتحمل من نفس الموقع).';
+    else if(/WebGPU|device|GPU|memory/i.test(msg)) hint='كارت الشاشة مقدرش يشغل الموديل ده. جرّب الخفيف أو وضع المعالج.';
+    $('err').innerHTML='حصلت مشكلة: <code></code><br>'+hint;
+    $('err').querySelector('code').textContent=msg.slice(0,300);
+    $('btnStart').disabled=false; $('btnStart').textContent='جرّب تاني';
+  }
+};
+
+function addMsg(role,text){ const d=document.createElement('div'); d.className='m '+role; d.textContent=text; $('msgs').appendChild(d); $('msgs').scrollTop=1e9; return d; }
+
+function shown(t){ let x=t.replace(/<think>[\s\S]*?<\/think>/g,''); const i=x.indexOf('<think>'); if(i>=0) x=x.slice(0,i)+'⏳ بفكر...'; return x.replace(/[\u0400-\u04FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/g,'').replace(/^\s+/,''); }
+function looping(t){
+  if(t.length<60) return false;
+  const w=t.split(/\s+/); if(w.length<12) return false;
+  const tail=w.slice(-24); // same word repeated many times
+  const c={}; tail.forEach(x=>c[x]=(c[x]||0)+1); if(Math.max(...Object.values(c))>=9) return true;
+  for(const k of [2,3,4,5,6,8]){ const a=w.slice(-k*3), b=a.slice(0,k); if(a.length===k*3 && a.join(' ')===b.concat(b,b).join(' ')) return true; }
+  const last=t.slice(-30); return t.length>200 && t.split(last).length>4;
+}
+function trimLoop(t){ const w=t.split(/\s+/); let k=w.length; while(k>6 && w[k-1]===w[k-2]) k--; return w.slice(0,Math.max(6,k-6)).join(' ')+' …\n(وقفت الكلام لأنه بدأ يكرر. اسأل بطريقة تانية.)'; }
+$('f').onsubmit = async ev=>{
+  ev.preventDefault(); if(busy) return;
+  const t=$('inp').value.trim(); if(!t) return;
+  $('inp').value=''; $('inp').style.height='';
+  addMsg('u',t); history.push({role:'user',content:t});
+  const el=addMsg('a',''); el.classList.add('busy');
+  busy=true; $('btnSend').style.display='none'; $('btnStop').style.display='';
+  let out='', n=0, t0=performance.now();
+  const msgs=[{role:'system',content:(selected&&selected.ar)?SYSTEM_AR:SYSTEM}, ...history.slice(-12)];
+  if(selected&&selected.nothink){ const l=msgs[msgs.length-1]; msgs[msgs.length-1]={role:l.role,content:l.content+' /no_think'}; }
+  try{
+    if(mode==='gpu'){
+      const it = await engine.chat.completions.create({messages:msgs, stream:true, temperature:0.5, top_p:0.9, repetition_penalty:1.1, frequency_penalty:0.3, presence_penalty:0.2, max_tokens:500});
+      for await (const ch of it){ const d=ch.choices[0]?.delta?.content||''; if(d){out+=d;n++;el.textContent=out;$('msgs').scrollTop=1e9; if(looping(out)){ out=trimLoop(out); el.textContent=out; engine.interruptGenerate(); break; }} }
+    }else{
+      const it = await wl.createChatCompletion({messages:msgs, stream:true, temperature:+(QP.get('t')||(selected&&selected.temp)||0.5), top_p:0.9, top_k:40, repeat_penalty:+(QP.get('rp')||(selected&&selected.rp)||1.15), presence_penalty:0.2, frequency_penalty:0.2, max_tokens:400});
+      for await (const ch of it){ if(!busy) break; const d=ch.choices?.[0]?.delta?.content||''; if(d){out+=d;n++;out=out; el.textContent=shown(out);$('msgs').scrollTop=1e9; if(looping(shown(out))){ out=trimLoop(shown(out)); el.textContent=out; break; }} }
+    }
+  }catch(e){ if(!out) out='حصل خطأ: '+String(e.message||e).slice(0,200); }
+  el.classList.remove('busy'); if(!out) el.textContent='...';
+  out=shown(out); el.textContent=out||'...'; history.push({role:'assistant',content:out});
+  const s=(performance.now()-t0)/1000; $('stat').textContent = n? `~${(n/s).toFixed(1)} كلمة/ثانية تقريباً (توكن)`:'';
+  busy=false; $('btnSend').style.display=''; $('btnStop').style.display='none';
+};
+$('btnStop').onclick=()=>{ if(mode==='gpu') engine.interruptGenerate(); busy=false; };
+$('inp').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'});
+$('inp').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!isMobile){e.preventDefault();$('f').requestSubmit();} });
+$('btnNew').onclick=async()=>{ history=[]; $('msgs').innerHTML=''; $('stat').textContent=''; if(mode==='gpu') await engine.resetChat(); addMsg('a','بدأنا محادثة جديدة. اتفضل.'); };
+$('btnSwitch').onclick=()=>location.reload();
+
+detect();
+// ---- PWA ----
+if('serviceWorker' in navigator && !self.crossOriginIsolated){ navigator.serviceWorker.ready.then(()=>{ if(navigator.serviceWorker.controller && !sessionStorage.getItem('bono-iso')){ sessionStorage.setItem('bono-iso','1'); location.reload(); } }); }
+if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5').catch(e=>console.log('sw',e))); }
+let dip=null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function showInstall(txt,btn){ if(standalone||localStorage.getItem('bono-hide-install'))return; $('install').style.display='block'; $('installTxt').innerHTML=txt; $('btnInstall').style.display=btn?'':'none'; }
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); dip=e; showInstall('هيتفتح من أيقونة على الشاشة الرئيسية زي أي تطبيق، وبعد أول تحميل للموديل بيشتغل من غير نت.',true); });
+$('btnInstall').onclick=async()=>{ if(!dip)return; dip.prompt(); await dip.userChoice; dip=null; $('install').style.display='none'; };
+function showDiag(){ $('diag').textContent=diag.join('\n'); }
+setInterval(showDiag,1500);
+addEventListener('error',e=>diag.push('ERR: '+e.message));
+addEventListener('unhandledrejection',e=>diag.push('REJ: '+(e.reason&&e.reason.message||e.reason)));
+$('btnCopy').onclick=()=>{ try{navigator.clipboard.writeText(diag.join('\n'));$('btnCopy').textContent='اتنسخ ✅';}catch(e){} };
+$('btnHide').onclick=()=>{ localStorage.setItem('bono-hide-install','1'); $('install').style.display='none'; };
+addEventListener('appinstalled',()=>{ $('install').style.display='none'; });
+if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) showInstall('على الآيفون: افتح الموقع من Safari، اضغط زرار المشاركة (المربع اللي فيه سهم)، وبعدين اختار <b>"إضافة إلى الشاشة الرئيسية"</b>.',false);
+else setTimeout(()=>{ if(!dip) showInstall('على أندرويد: من قايمة Chrome (النقط التلاتة) اختار <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b>.',false); },4000);
+window.__bono={get mode(){return mode}};
+</script>
+</body>
+</html>
