@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Crect width=%2710%27 height=%2710%27 rx=%272%27 fill=%27%232dd4bf%27/%3E%3C/svg%3E">
 <title>BONO | مساعد ذكي شغال في متصفحك</title>
-<link rel="manifest" href="manifest.webmanifest?v=5">
+<link rel="manifest" href="manifest.webmanifest?v=7">
 <meta name="theme-color" content="#0d1117">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BONO">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=7">
 <meta name="description" content="BONO مساعد ذكي بيشتغل بالكامل جوه متصفحك، من غير سيرفر ومن غير مفاتيح API ومجاناً.">
 <style>
 :root{--bg:#0f1115;--sf:#181b21;--sf2:#20242b;--line:#2a2f38;--txt:#ececf1;--mut:#9aa1ad;--acc:#2dd4bf;--accd:#042f2e;--warn:#fbbf24;--bad:#f87171}
@@ -78,9 +78,15 @@ textarea::placeholder{color:#6b7280}
 .mod input{display:none}
 pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--mut);background:var(--sf);border-radius:12px;padding:10px;margin:6px 0}
 code{background:var(--sf2);padding:1px 5px;border-radius:5px;font-size:12px;direction:ltr;unicode-bidi:embed}
+#fatal{position:fixed;top:0;left:0;right:0;z-index:50;background:#7f1d1d;color:#fff;padding:10px 14px;font-size:14px;line-height:1.7;display:none}#fatal button{margin-top:6px;background:#fff;color:#7f1d1d;border-radius:10px;padding:6px 14px;font-weight:700}
 </style>
 </head>
 <body>
+<div id="fatal"></div>
+<script>
+window.__fatal=function(m,reset){var f=document.getElementById('fatal');f.style.display='block';f.innerHTML='';var d=document.createElement('div');d.textContent=m;f.appendChild(d);var b=document.createElement('button');b.textContent='حمّل الصفحة من الأول';b.onclick=function(){try{caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('bono-v')==0}).map(function(x){return caches.delete(x)}))}).then(function(){navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).then(function(){location.reload()})})}catch(e){location.reload()}};f.appendChild(b)};
+setTimeout(function(){if(!window.__bonoBoot)window.__fatal('الصفحة معرفتش تبدأ (متصفحك قديم أو النسخة القديمة محفوظة). اضغط الزرار تحت. لو فضلت كده ابعت صورة للشاشة دي.')},12000);
+</script>
 <header>
   <div class="logo">B</div>
   <div><div class="brand">BONO</div><div class="status"><span class="dot" id="dot"></span><span id="st">بيجهّز...</span></div></div>
@@ -126,8 +132,8 @@ code{background:var(--sf2);padding:1px 5px;border-radius:5px;font-size:12px;dire
 
 <script type="module">
 const $ = id => document.getElementById(id);
-const WEBLLM = './lib/web-llm.js?v=6';
-const WLLAMA = './lib/wllama.js?v=6';
+const WEBLLM = './lib/web-llm.js?v=7';
+const WLLAMA = './lib/wllama.js?v=7';
 const WLLAMA_WASM = new URL('./lib/wllama.wasm', location.href).href;
 
 const SYSTEM = `You are BONO, a smart, friendly assistant. Answer the user's question directly and accurately in the same language the user writes in. If the user writes in Arabic (including Egyptian dialect), answer in clear simple Arabic. Be concise: 2 to 6 short sentences, or a short list. Do not repeat yourself. If you don't know, say so honestly.`;
@@ -140,6 +146,7 @@ const GPU_MODELS = [
 ];
 const CPU_MODELS = [
   {id:'cpu-gemma1', cpu:true, ar:true, temp:0.3, rp:1.05, localParts:17, localDir:'./m/gguf/', localSize:806058272, repo:'unsloth/gemma-3-1b-it-GGUF', file:'gemma-3-1b-it-Q4_K_M.gguf', name:'BONO مصري', rec:true, dl:'810 ميجا', ram:'~1.5 جيجا رام', desc:'بيتكلم مصري طبيعي وبيرد بسرعة معقولة على المعالج. بيتنزّل من نفس الموقع. ممكن يغلط في المعلومات.'},
+  {id:'cpu-lite', cpu:true, ar:true, temp:0.3, rp:1.1, localParts:6, localDir:'https://hayo-eg.github.io/bono-lite/', localSize:253115424, repo:'unsloth/gemma-3-270m-it-GGUF', file:'gemma-3-270m-it-Q4_K_M.gguf', name:'BONO خفيف (للموبايلات الضعيفة)', dl:'253 ميجا', ram:'~500 ميجا رام', desc:'أخف بـ 3 مرات وأضمن على أي موبايل. أبسط في الفهم وإجاباته قصيرة.'},
   {id:'cpu-0.5', cpu:true, repo:'Qwen/Qwen2.5-0.5B-Instruct-GGUF', file:'qwen2.5-0.5b-instruct-q4_0.gguf', name:'BONO خفيف جداً (للموبايلات الضعيفة)', dl:'~430 ميجا', ram:'~1 جيجا رام', desc:'أصغر واحد وأسرع، بس إجاباته ضعيفة. استخدمه لو الباقي مفتحش.'},
   {id:'cpu-1.5', cpu:true, repo:'Qwen/Qwen2.5-1.5B-Instruct-GGUF', file:'qwen2.5-1.5b-instruct-q4_k_m.gguf', name:'BONO فصحى أدق', dl:'~1.1 جيجا', ram:'~2 جيجا رام', desc:'أدق شوية في المعلومات، بس بيرد بفصحى مش مصري. أبطأ ومحتاج رام أكتر.'},
 ];
@@ -147,6 +154,7 @@ const CPU_MODELS = [
 
 const QP=new URLSearchParams(location.search);
 let cpuCrashed=null, diag=[], gpuCrashed=false, hasGPU=false, hasF16=false, isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), adapterInfo='';
+let lowMem=false, notice='';
 let engine=null, mode=null, wl=null, busy=false, history=[], selected=null, loading=false, pending=null, ready=false;
 if(QP.get('hf')){ const [r,f]=QP.get('hf').split('|'); CPU_MODELS.unshift({id:'cpu-custom',cpu:true,repo:r,file:f,name:'نموذج مخصص',dl:'?',ram:'?',desc:f,nothink:/qwen3/i.test(f), ar:/gemma/i.test(f)||QP.get('sysar')==='1'}); }
 
@@ -164,9 +172,10 @@ async function detect(){
   diag.push('wasm simd: '+simd);
   if(!simd) lines.push('<span class="warn">⚠️ متصفحك قديم ومش بيدعم WASM SIMD. حدّث Chrome.</span>');
   try{
-    if(navigator.gpu){
-      const ad = await navigator.gpu.requestAdapter();
-      let dev=null; if(ad){ try{ dev=await ad.requestDevice(); dev.destroy&&dev.destroy(); }catch(e){ diag.push('requestDevice failed: '+e.message); } }
+    if(navigator.gpu && !isMobile){
+      const to=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+      const ad = await to(navigator.gpu.requestAdapter(),3000);
+      let dev=null; if(ad){ try{ dev=await to(ad.requestDevice(),3000); dev&&dev.destroy&&dev.destroy(); }catch(e){ diag.push('requestDevice failed: '+e.message); } }
       if(ad&&!dev) lines.push('<span class="warn">⚠️ فيه WebGPU بس كارت الشاشة رفض يشتغل. هنستخدم المعالج.</span>');
       if(ad&&dev){ hasGPU=true; hasF16=ad.features.has('shader-f16');
         const i = ad.info||{}; adapterInfo=[i.vendor,i.architecture].filter(Boolean).join(' ');
@@ -175,7 +184,8 @@ async function detect(){
     }
   }catch(e){ diag.push('webgpu error: '+e.message); }
   diag.push('webgpu: '+hasGPU+' f16: '+hasF16+' '+adapterInfo);
-  if(!hasGPU) lines.push('WebGPU مش متاح، فهنشتغل على المعالج.');
+  if(isMobile) diag.push('mobile: GPU probe skipped, CPU mode');
+  if(!hasGPU) lines.push('هنشتغل على المعالج (ده الطبيعي على الموبايل).');
   lines.push(isMobile?'📱 موبايل':'💻 كمبيوتر');
   if(navigator.deviceMemory) lines.push('رام تقريبية: '+navigator.deviceMemory+'+ جيجا');
   try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); lines.push('مساحة التخزين المتاحة: ~'+Math.round((e.quota-e.usage)/1048576)+' ميجا'); navigator.storage.persist&&navigator.storage.persist(); } }catch(e){}
@@ -185,7 +195,12 @@ async function detect(){
   checkNet();
   const list = modelList();
   const pref=localStorage.getItem('bono-model');
-  selected = list.find(m=>m.id===pref) || ((hasGPU&&!gpuCrashed&&!isMobile) ? GPU_MODELS[1] : (cpuCrashed&&cpuCrashed!=='cpu-0.5' ? CPU_MODELS[1] : CPU_MODELS[0]));
+  const lite=CPU_MODELS.find(m=>m.id==='cpu-lite');
+  lowMem = !!(navigator.deviceMemory && navigator.deviceMemory<=3);
+  if(cpuCrashed){ notice='التاب وقع آخر مرة وهو بيحمّل الموديل الكبير (غالباً الرام مش كفاية). اخترنالك النسخة الخفيفة.'; }
+  else if(lowMem){ notice='رام جهازك قليلة فاخترنالك النسخة الخفيفة.'; }
+  selected = (cpuCrashed&&cpuCrashed!=='cpu-lite'&&cpuCrashed!=='cpu-0.5') ? lite : list.find(m=>m.id===pref&&!(cpuCrashed&&m.id===cpuCrashed)) || ((hasGPU&&!gpuCrashed&&!isMobile) ? GPU_MODELS[1] : (cpuCrashed ? CPU_MODELS.find(m=>m.id==='cpu-0.5') : (lowMem ? lite : CPU_MODELS[0])));
+  if(cpuCrashed){ localStorage.setItem('bono-model',selected.id); }
   renderModels();
 }
 function modelList(){ return hasGPU&&!gpuCrashed?[...CPU_MODELS,...GPU_MODELS.map(g=>({...g,name:g.name+' (كارت الشاشة)'}))]:CPU_MODELS; }
@@ -205,7 +220,7 @@ async function checkNet(){
 // ---------- model loading ----------
 let lastProg=0, wd=null;
 function setProg(p,t){ lastProg=Date.now(); const bar=$('pbar'); if(bar) bar.style.width=Math.round(p*100)+'%'; const x=$('ptxt'); if(x) x.textContent=(p?Math.round(p*100)+'% · ':'')+t; const s=$('stall'); if(s) s.textContent=''; }
-function startWatch(){ lastProg=Date.now(); wd=setInterval(()=>{ const s=$('stall'); if(s&&Date.now()-lastProg>40000) s.textContent='⚠️ التحميل واقف بقاله أكتر من 40 ثانية. غالباً النت ضعيف. استنى شوية أو جرّب تاني.'; },5000); }
+function startWatch(){ lastProg=Date.now(); wd=setInterval(()=>{ const s=$('stall'); if(s&&Date.now()-lastProg>40000) s.textContent=($('ptxt')&&/^100|بشغّل/.test($('ptxt').textContent))?'⏳ بيشغّل الموديل على المعالج. ممكن ياخد لحد دقيقتين على الموبايل، استنى. لو التاب اتقفل افتحه تاني وهيختار النسخة الخفيفة لوحده.':'⚠️ التحميل واقف بقاله أكتر من 40 ثانية. غالباً النت ضعيف. استنى شوية أو جرّب تاني.'; },5000); }
 function stopWatch(){ clearInterval(wd); }
 
 async function startGPU(m){
@@ -243,7 +258,9 @@ function cardEl(){ let c=$('mcard'); if(!c){ c=document.createElement('div'); c.
 function showOffer(){
   if(ready||loading||!selected) return;
   const c=cardEl();
-  c.innerHTML=`<h3>BONO محتاج ينزّل مخّه الأول</h3><p>مرة واحدة بس: ${selected.dl} (${selected.name}). يفضل على واي فاي. بعدها بيشتغل من غير نت وبيفتح على طول.</p><div class="btns"><button class="btn" id="goDl">نزّل وابدأ</button><button class="btn sec" id="goSet">غيّر الموديل</button></div>`;
+  const lt=CPU_MODELS.find(m=>m.id==='cpu-lite');
+  c.innerHTML=`<h3>BONO محتاج ينزّل مخّه الأول</h3>${notice?'<p class="warn">'+notice+'</p>':''}<p>مرة واحدة بس: ${selected.dl} (${selected.name}). يفضل على واي فاي. بعدها بيشتغل من غير نت وبيفتح على طول.</p><div class="btns"><button class="btn" id="goDl">نزّل وابدأ</button>${selected.id!=='cpu-lite'?'<button class="btn sec" id="goLite">النسخة الخفيفة (253 ميجا)</button>':''}<button class="btn sec" id="goSet">الموديلات</button></div>`;
+  if($('goLite')) $('goLite').onclick=()=>{ selected=lt; localStorage.setItem('bono-model',lt.id); notice=''; renderModels(); showOffer(); };
   $('goDl').onclick=startModel; $('goSet').onclick=openSheet; scrollDown();
 }
 async function startModel(){
@@ -263,12 +280,13 @@ async function startModel(){
     if(pending){ const p=pending; pending=null; send(p,true); }
   }catch(e){
     console.error(e); diag.push('FAIL: '+(e&&e.message||e));
-    const msg=String(e&&e.message||e); stopWatch(); loading=false; setStatus('مش جاهز','');
+    const msg=String(e&&e.message||e); stopWatch(); loading=false; setStatus('فشل التحميل (اتفرج على الكارت تحت)','');
     let hint='جرّب الموديل الخفيف من الإعدادات أو اقفل تابات تانية.';
     if(/quota|storage|Cache/i.test(msg)) hint='مساحة التخزين في المتصفح مش كفاية. فضّي مساحة وجرّب تاني.';
     else if(/fetch|network|Failed|load/i.test(msg)) hint='فشل التحميل من الشبكة. اتأكد من النت وجرّب تاني.';
     else if(/WebGPU|device|GPU|memory/i.test(msg)) hint='كارت الشاشة مقدرش يشغل الموديل ده. جرّب موديل المعالج من الإعدادات.';
-    c.innerHTML=`<h3 class="bad">التحميل فشل</h3><p>${hint}<br><code></code></p><div class="btns"><button class="btn" id="retry">جرّب تاني</button><button class="btn sec" id="goSet2">الإعدادات</button></div>`;
+    c.innerHTML=`<h3 class="bad">التحميل فشل</h3><p>${hint}<br><code></code></p><div class="btns"><button class="btn" id="retry">جرّب تاني</button><button class="btn sec" id="goLite2">جرّب النسخة الخفيفة</button><button class="btn sec" id="goSet2">الإعدادات</button></div>`;
+    $('goLite2').onclick=()=>{ selected=CPU_MODELS.find(m=>m.id==='cpu-lite'); localStorage.setItem('bono-model',selected.id); startModel(); };
     c.querySelector('code').textContent=msg.slice(0,200);
     $('retry').onclick=startModel; $('goSet2').onclick=openSheet;
   }
@@ -323,12 +341,12 @@ $('btnSet').onclick=openSheet; $('sheetX').onclick=closeSheet; $('sheetbg').oncl
 $('btnCopy').onclick=()=>{ try{ navigator.clipboard.writeText(diag.join('\n')); $('btnCopy').textContent='اتنسخ ✅'; }catch(e){} };
 $('btnClear').onclick=async()=>{ if(!confirm('تمسح الموديل من الجهاز؟ هتحتاج تنزّله تاني.')) return; try{ for(const k of await caches.keys()) if(k!=='bono-v6'&&!k.startsWith('bono-v')) await caches.delete(k); }catch(e){} localStorage.removeItem('bono-ready'); location.reload(); };
 setInterval(()=>{ if($('sheet').style.display==='block') $('diag').textContent=diag.join('\n'); },1500);
-addEventListener('error',e=>diag.push('ERR: '+e.message));
+addEventListener('error',e=>{diag.push('ERR: '+e.message); if(!ready&&!loading) window.__fatal('حصل خطأ: '+String(e.message).slice(0,120));});
 addEventListener('unhandledrejection',e=>diag.push('REJ: '+(e.reason&&e.reason.message||e.reason)));
 
 // ---------- PWA ----------
 if('serviceWorker' in navigator && !self.crossOriginIsolated){ navigator.serviceWorker.ready.then(()=>{ if(navigator.serviceWorker.controller && !sessionStorage.getItem('bono-iso')){ sessionStorage.setItem('bono-iso','1'); location.reload(); } }); }
-if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=6').catch(e=>console.log('sw',e))); }
+if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=7').catch(e=>console.log('sw',e))); }
 let dip=null;
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); dip=e; if(!standalone) $('btnInstall').style.display=''; });
@@ -339,7 +357,8 @@ $('installHint').innerHTML = standalone ? 'BONO متثبّت كتطبيق ✅' :
 // ---------- boot ----------
 (async()=>{
   setStatus('بيجهّز...','load');
-  await detect();
+  window.__bonoBoot=true;
+  try{ await detect(); }catch(e){ diag.push('detect failed: '+e.message); selected=CPU_MODELS.find(m=>m.id==='cpu-lite'); }
   if(localStorage.getItem('bono-ready')===selected.id){ startModel(); }
   else { setStatus('محتاج تنزيل الموديل',''); if(QP.get('auto')==='1') startModel(); else showOffer(); }
 })();
